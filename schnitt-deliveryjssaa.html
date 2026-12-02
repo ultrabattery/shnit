@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>שניט – הזמנת שליח</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f2e8;--card:#fbf9f4;--ink:#231f20;--mute:#6f6a64;--line:#ddd8c8;--amber:#f57c11;--amber-ink:#231f20;--atext:#a84a08;--ok:#2d8f3c;--err:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#231f20;--card:#2c2728;--ink:#f4f2e8;--mute:#ada7a3;--line:#443d3e;--amber:#f57c11;--amber-ink:#231f20;--atext:#ff9a45;--ok:#39b54a;--err:#ff8a80}}
+:root[data-theme="dark"]{--bg:#231f20;--card:#2c2728;--ink:#f4f2e8;--mute:#ada7a3;--line:#443d3e;--amber:#f57c11;--amber-ink:#231f20;--atext:#ff9a45;--ok:#39b54a;--err:#ff8a80}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Heebo",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.4}
+.wrap{max-width:480px;margin:0 auto;padding:20px 16px 40px}
+header{text-align:center;margin-bottom:20px}
+.logo{font-size:48px;font-weight:900;letter-spacing:1px;color:var(--ink);line-height:1}
+.logo i{font-style:normal;color:var(--amber)}
+.tag{display:inline-block;margin-top:10px;padding:4px 12px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700}
+header p{margin:4px 0 0;color:var(--mute);font-size:14px}
+form,.done{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.foot{text-align:center;margin-top:22px;color:var(--mute);font-size:13px;line-height:1.7}
+.foot b{color:var(--ink)}
+h2{font-size:15px;margin:18px 0 8px;color:var(--atext)}
+h2:first-child{margin-top:0}
+label{display:block;font-size:14px;margin:12px 0 6px;color:var(--mute)}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--amber);border-color:transparent}
+textarea{min-height:70px;resize:vertical}
+.hide{display:none}
+.btn{display:block;text-align:center;text-decoration:none;margin-top:20px;font-weight:700;font-size:17px;padding:14px;border-radius:12px;background:var(--amber);color:var(--amber-ink)}
+.price{margin-top:12px;font-weight:700;color:var(--atext);min-height:1.4em;font-size:17px}
+.err{color:var(--err);font-size:13px;margin-top:4px;min-height:0}
+button{width:100%;margin-top:20px;font:inherit;font-weight:700;font-size:17px;padding:14px;border:0;border-radius:12px;background:var(--amber);color:var(--amber-ink);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);margin-top:10px;font-weight:500}
+.sum{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0;font-size:15px}
+.done h3{margin:0;font-size:20px}
+.next{background:var(--amber);color:var(--amber-ink);border-radius:10px;padding:10px 12px;margin-top:12px;font-weight:700;font-size:15px}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(245,124,17,.65)}50%{box-shadow:0 0 0 10px rgba(245,124,17,0)}}
+.pulse{animation:pulse 1.2s infinite;outline:3px solid var(--amber);outline-offset:2px}
+.sent{opacity:.65}
+.stop{border:1px solid var(--line);border-radius:12px;padding:4px 12px 12px;margin-bottom:12px}
+.stopHead{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.stopHead b{color:var(--ink);font-size:15px}
+.stop .rm{width:auto;margin:0;padding:4px 12px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<noscript><p style="background:#fde8e6;color:#8a1c14;padding:12px;border-radius:10px;font-weight:700">הדף דורש JavaScript. יש לפתוח אותו בדפדפן (Chrome או Safari) ולא בתצוגה מקדימה של קבצים.</p></noscript>
+<header>
+<div class="logo">שני<i>ט</i></div>
+<span class="tag">מבשלת קראפט · תל אביב</span>
+<p style="margin-top:10px">הזמנת שליח · השליח רץ, אתם תירגעו 🦥</p>
+</header>
+
+<form id="f" novalidate>
+<h2>איסוף</h2>
+<label for="pickup">מאיפה אוספים?</label>
+<select id="pickup">
+<option value="הארבעה 12, תל אביב">הארבעה 12, תל אביב</option>
+<option value="כפר דניאל – בירבאזאר, המייסדים 1">כפר דניאל – בירבאזאר, המייסדים 1</option>
+<option value="other">אחר…</option>
+</select>
+<div id="otherBox" class="hide">
+<label for="pickupOther">כתובת איסוף</label>
+<input id="pickupOther" placeholder="רחוב, מספר, עיר">
+<div class="err" id="eOther"></div>
+</div>
+
+<label for="cSel">איש קשר לאיסוף</label>
+<select id="cSel">
+<option value="gili">גילי – 052-6202628</option>
+<option value="other">אחר…</option>
+</select>
+<div id="cBox" class="hide">
+<label for="cName">שם איש קשר באיסוף</label>
+<input id="cName" placeholder="שם">
+<label for="cPhone">טלפון איש קשר באיסוף</label>
+<input id="cPhone" type="tel" inputmode="tel" placeholder="050-0000000">
+<div class="err" id="eC"></div>
+</div>
+
+<h2>פרטי מסירה</h2>
+<div id="stops"></div>
+<button type="button" id="addStop" class="ghost">+ הוספת מסירה נוספת</button>
+
+<h2>פרטי הזמנה</h2>
+<label for="size">גודל הזמנה</label>
+<select id="size">
+<option value="s">הזמנה קטנה – עד 3 ארגזים (אופנוע)</option>
+<option value="m">הזמנה בינונית – 3–15 ארגזים (רכב)</option>
+<option value="l">הובלה / רכב מיוחד גדול – 15+ ארגזים</option>
+</select>
+<label for="load">פריקה והעמסה</label>
+<select id="load">
+<option value="both">הנהג פורק ומעמיס</option>
+<option value="unload">הנהג פורק בלבד</option>
+<option value="load">הנהג מעמיס בלבד</option>
+<option value="none">הנהג לא פורק ולא מעמיס (הנחה 20%)</option>
+</select>
+<label for="when">מתי?</label>
+<select id="when">
+<option value="urgent">מיידי – איסוף תוך שעה (+20%)</option>
+<option value="h4">איסוף גמיש – עד 4 שעות (הנחה 20%)</option>
+<option value="eod">איסוף עד סוף היום – בנחת (הנחה 20%)</option>
+<option value="sched">תזמון לשעה אחרת – יום ושעה</option>
+</select>
+<div id="schedBox" class="hide">
+<label for="date">יום האיסוף</label>
+<input id="date" type="date">
+<label for="t1">טווח זמן איסוף – משעה</label>
+<input id="t1" type="time">
+<label for="t2">עד שעה (טווח איסוף מעל שעתיים: 20% הנחה)</label>
+<input id="t2" type="time">
+<div class="err" id="eT"></div>
+</div>
+<label for="dMode">זמן מסירה</label>
+<select id="dMode">
+<option value="same">מיד לאחר האיסוף</option>
+<option value="other">יום / שעה אחרים</option>
+</select>
+<div id="dBox" class="hide">
+<label for="dDate">יום המסירה</label>
+<input id="dDate" type="date">
+<label for="dT1">טווח זמן מסירה – משעה</label>
+<input id="dT1" type="time">
+<label for="dT2">עד שעה (לא חובה)</label>
+<input id="dT2" type="time">
+<div class="err" id="eD"></div>
+</div>
+<div class="price" id="price"></div>
+
+<h2>הערות</h2>
+<textarea id="notes" placeholder="מה נשלח (פחיות, ארגזים, חביות), קודים לכניסה, הוראות לשליח (לא חובה)"></textarea>
+
+<div class="err" id="eAll" style="font-weight:700;font-size:14px"></div>
+<button type="button" id="submitBtn">הזמינו שליח</button>
+</form>
+
+<div id="done" class="done hide">
+<h3>ההזמנה מוכנה ✓</h3>
+<p style="margin:6px 0 0;color:var(--mute);font-size:14px">ההזמנה עוד לא נשלחה. לחצו על כל כפתור כדי לפתוח את וואטסאפ, ואז לחצו שם על שליחה. יש לשלוח את שתי ההודעות. אם וואטסאפ לא נפתח, השתמשו בכפתורי ההעתקה והדביקו בוואטסאפ.</p>
+<div id="nextMsg" class="next hide">אם שלחתם את הודעה 1 – עכשיו שלחו את הודעה 2 (מתומצתת + מחיר) 👇</div>
+<a id="waLink" class="btn" target="_blank" rel="noopener">1. שליחת פרטים מלאים בוואטסאפ</a>
+<a id="waLink2" class="btn" target="_blank" rel="noopener" style="margin-top:10px">2. שליחת הודעה מתומצתת + מחיר בוואטסאפ</a>
+<h2 style="margin-top:22px">הודעה 1 – פרטים מלאים</h2>
+<div class="sum" id="sum"></div>
+<button id="copy" class="ghost" type="button" style="margin-top:0">העתקת הודעה 1</button>
+<h2 style="margin-top:22px">הודעה 2 – מתומצת + מחיר</h2>
+<div class="sum" id="sum2"></div>
+<button id="copy2" class="ghost" type="button" style="margin-top:0">העתקת הודעה 2</button>
+<button id="again" class="ghost" type="button">הזמנה חדשה</button>
+</div>
+<div class="foot"><b>שניט</b> · בירה טרייה מתחילה כאן<br>הארבעה 12, כיכר גבעון, תל אביב · 03-736-3070<br>Chillaxin' is not a crime</div>
+</div>
+
+<script>
+// מספר הוואטסאפ לקבלת הזמנות (פורמט בינלאומי, בלי + ובלי מקפים)
+var COURIER_WHATSAPP = "972549252094";
+
+var $ = function(id){return document.getElementById(id)};
+var pickup = $("pickup"), otherBox = $("otherBox");
+var text = "", shortText = "";
+
+pickup.addEventListener("change", function(){
+  otherBox.classList.toggle("hide", pickup.value !== "other");
+});
+
+$("cSel").addEventListener("change", function(){
+  $("cBox").classList.toggle("hide", $("cSel").value !== "other");
+});
+
+var stopsEl = $("stops");
+function sq(st, c){ return st.querySelector("." + c); }
+function allStops(){ return Array.prototype.slice.call(stopsEl.querySelectorAll(".stop")); }
+
+// תוספת לכל מסירה נוספת במסלול (ב-₪). 0 = המחיר נקבע לפי אורך המסלול בלבד
+var EXTRA_STOP_FEE = 0;
+function priceInfo(){
+  var s = $("size").value, all = allStops(), a = adj();
+  var r = {big: s === "l", ok: false, km: 0, total: 0, ta: 0, a: a, n: all.length};
+  if(r.big) return r;
+  var base = s === "s" ? 70 : 100, rate = s === "s" ? 3 : 5, thr = s === "s" ? 5 : 7;
+  for(var i = 0; i < all.length; i++){
+    var km = parseFloat(sq(all[i], "s-km").value);
+    if(isNaN(km) || km < 0) return r;
+    r.km += km;
+    if(s === "m" && findCity(sq(all[i], "s-addr").value) === L[0]) r.ta = 30;
+  }
+  var raw = base + Math.max(0, r.km - thr) * rate + (all.length - 1) * EXTRA_STOP_FEE;
+  r.total = Math.round(raw * (1 + a.pct / 100)) + r.ta;
+  r.ok = true;
+  return r;
+}
+function calc(){
+  var r = priceInfo();
+  if(r.big) return "הובלה גדולה: המחיר בתיאום";
+  if(!r.ok) return "";
+  var lb = r.a.label ? [r.a.label] : [];
+  if(r.n > 1) lb.push("מסלול של " + r.n + " מסירות, " + (Math.round(r.km * 2) / 2) + " ק״מ");
+  if(r.ta) lb.push("מסירה בתל אביב ברכב +30₪");
+  return "מחיר משוער: " + r.total + "₪" + (lb.length ? " (" + lb.join(", ") + ")" : "");
+}
+// אורך טווח איסוף (בדקות) שמעליו ניתנת הנחה של 20%
+var RANGE_DISCOUNT_MIN = 120;
+// הנחה (באחוזים) כשהנהג רק פורק או רק מעמיס. פורק ומעמיס = מחיר מלא, לא פורק ולא מעמיס = 20%
+var ONE_SIDE_DISCOUNT = 10;
+function toMin(t){ var x = t.split(":"); return +x[0] * 60 + +x[1]; }
+function adj(){
+  var pct = 0, lb = [], urgent = $("when").value === "urgent";
+  if(urgent){ pct += 20; lb.push("דחוף +20%"); }
+  var a = $("t1").value, b = $("t2").value;
+  var wv = $("when").value;
+  if(wv === "h4" || wv === "eod"){ pct -= 20; lb.push(wv === "h4" ? "איסוף עד 4 שעות, הנחה 20%" : "איסוף עד סוף היום, הנחה 20%"); }
+  if(wv === "sched" && a && b && toMin(b) - toMin(a) > RANGE_DISCOUNT_MIN){ pct -= 20; lb.push("טווח איסוף מעל שעתיים, הנחה 20%"); }
+  var ld = $("load").value;
+  if(ld === "none"){ pct -= 20; lb.push("ללא פריקה והעמסה, הנחה 20%"); }
+  else if(ld === "unload" || ld === "load"){ pct -= ONE_SIDE_DISCOUNT; if(ONE_SIDE_DISCOUNT) lb.push((ld === "unload" ? "פריקה בלבד" : "העמסה בלבד") + ", הנחה " + ONE_SIDE_DISCOUNT + "%"); }
+  return {pct: pct, label: lb.join(", ")};
+}
+function initDate(){
+  var n = new Date(), p = function(x){ return (x < 10 ? "0" : "") + x; };
+  var s = n.getFullYear() + "-" + p(n.getMonth() + 1) + "-" + p(n.getDate());
+  $("date").value = s; $("date").min = s;
+  $("dDate").value = s; $("dDate").min = s;
+}
+initDate();
+var L = [
+[["תל אביב","יפו","רמת אביב","פלורנטין","נווה צדק","כרם התימנים"],32.0853,34.7818],[["רמת גן"],32.0684,34.8248],[["גבעתיים"],32.0706,34.8100],[["בני ברק"],32.0840,34.8338],
+[["חולון"],32.0114,34.7748],[["בת ים"],32.0231,34.7503],[["פתח תקווה","פתח תקוה"],32.0840,34.8878],[["ראשון לציון"],31.9730,34.7925],
+[["רמת השרון"],32.1461,34.8392],[["הרצליה"],32.1663,34.8436],[["כפר סבא"],32.1750,34.9070],[["רעננה"],32.1848,34.8714],
+[["הוד השרון"],32.1500,34.8890],[["נתניה"],32.3215,34.8532],[["רחובות"],31.8928,34.8113],[["נס ציונה"],31.9300,34.7990],
+[["לוד"],31.9510,34.8950],[["רמלה"],31.9290,34.8730],[["יהוד"],32.0333,34.8885],[["אור יהודה"],32.0300,34.8570],
+[["קריית אונו","קרת אונו"],32.0630,34.8560],[["גבעת שמואל"],32.0780,34.8510],[["מודיעין"],31.8969,35.0104],[["ראש העין"],32.0956,34.9566],
+[["כפר דניאל"],31.9331,34.9339],[["גדרה"],31.8130,34.7800],[["יבנה"],31.8780,34.7390],[["אשדוד"],31.8040,34.6550],
+[["ירושלים"],31.7683,35.2137],[["שוהם"],31.9990,34.9460],[["באר יעקב"],31.9420,34.8350],[["כפר יונה"],32.3170,34.9350],
+[["קדימה"],32.2750,34.9150],[["אלעד"],32.0520,34.9510],
+[["חדרה"],32.4340,34.9190],[["פרדס חנה","כרכור"],32.4750,34.9700],[["זכרון יעקב"],32.5700,34.9500],[["קיסריה"],32.5000,34.9000],
+[["חיפה"],32.7940,34.9896],[["אשקלון"],31.6688,34.5743],[["קריית גת","קרית גת"],31.6100,34.7640],[["קריית מלאכי","קרית מלאכי"],31.7290,34.7470],
+[["באר שבע"],31.2530,34.7915],[["גן יבנה"],31.7870,34.7080],[["מזכרת בתיה"],31.8530,34.8450],[["קריית עקרון","קרית עקרון"],31.8600,34.8190],
+[["בית דגן"],32.0000,34.8240],[["סביון"],32.0460,34.8730],[["גני תקווה"],32.0620,34.8730],[["מבשרת ציון"],31.7980,35.1500],
+[["בית שמש"],31.7470,34.9890],[["מודיעין עילית"],31.9330,35.0430],[["כפר קאסם"],32.1140,34.9760],[["טירה"],32.2340,34.9490],
+[["טייבה"],32.2660,34.9970],[["כוכב יאיר"],32.2160,34.9930],[["תל מונד"],32.2510,34.9190],[["אבן יהודה"],32.2700,34.8800],
+[["פרדסיה"],32.3050,34.9040],[["אלפי מנשה"],32.1730,35.0180],[["אריאל"],32.1060,35.1790],[["מעלה אדומים"],31.7770,35.2980]
+];
+var GIVON = {lat: 32.0705, lon: 34.7880};
+function nav(q){ return "https://waze.com/ul?q=" + encodeURIComponent(q) + "&navigate=yes"; }
+function norm(s){ return " " + s.replace(/[\u0022\u0027\u05f4\u05f3\-\u05be,.]/g, " ").replace(/\s+/g, " ").trim() + " "; }
+function findCity(s){
+  var t = norm(s), best = null, bl = 0;
+  L.forEach(function(c){ c[0].forEach(function(n){
+    var hit = n.length <= 3 ? new RegExp(" [בלמה]?" + n + " ").test(t) : t.indexOf(n) > -1;
+    if(hit && n.length > bl){ best = c; bl = n.length; }
+  }); });
+  if(!best && / ב?ת א /.test(t)) best = L[0];
+  return best;
+}
+function hav(a, b){
+  var r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
+  var x = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return 12742 * Math.asin(Math.sqrt(x));
+}
+function pickupCity(){
+  var pv = pickup.value;
+  if(pv === "other") return findCity($("pickupOther").value);
+  return pv.indexOf("כפר דניאל") > -1 ? L.filter(function(c){ return c[0][0] === "כפר דניאל"; })[0] : L[0];
+}
+function autoKm(st){
+  if(st.dataset.manual) return;
+  var all = allStops(), i = all.indexOf(st), addr = sq(st, "s-addr").value, t = findCity(addr), note = "", f, a;
+  if(i <= 0){
+    f = pickupCity();
+    a = f ? ((pickup.value !== "other" && f === L[0]) ? GIVON : {lat: f[1], lon: f[2]}) : null;
+  } else {
+    f = findCity(sq(all[i - 1], "s-addr").value);
+    a = f ? {lat: f[1], lon: f[2]} : null;
+  }
+  if(f && t){
+    var d = f === t ? 3 : hav(a, {lat: t[1], lon: t[2]}) * 1.3;
+    sq(st, "s-km").value = Math.max(1, Math.ceil(d * 2) / 2);
+    note = "חושב אוטומטית לפי העיר (הערכה, אפשר לעדכן)";
+  } else {
+    sq(st, "s-km").value = "";
+    if(addr.trim()) note = "לא זוהתה עיר, נא להזין מרחק ידנית";
+  }
+  sq(st, "s-kmNote").textContent = note; sq(st, "s-kmNote").style.color = "var(--mute)";
+}
+function autoAll(){ allStops().forEach(function(st){ autoKm(st); }); showPrice(); }
+function showPrice(){
+  var c = calc();
+  if(!c && $("size").value !== "l" && allStops().some(function(st){ return sq(st, "s-addr").value.trim(); }))
+    c = "הזינו מרחק בק״מ בכל מסירה כדי לראות מחיר";
+  $("price").textContent = c;
+}
+
+function renumber(){
+  var all = allStops();
+  all.forEach(function(st, i){
+    sq(st, "stopTitle").textContent = all.length > 1 ? "מסירה " + (i + 1) : "מסירה";
+    sq(st, "rm").classList.toggle("hide", all.length < 2);
+    sq(st, "s-kmLbl").textContent = i === 0 ? "מרחק מהאיסוף בק״מ (מחושב אוטומטית, אפשר לעדכן)" : "מרחק מהמסירה הקודמת בק״מ (מחושב אוטומטית, אפשר לעדכן)";
+  });
+}
+function addStop(){
+  var st = document.createElement("div");
+  st.className = "stop";
+  st.innerHTML =
+    '<div class="stopHead"><b class="stopTitle">מסירה</b><button type="button" class="ghost rm hide">הסרה</button></div>' +
+    '<label>כתובת מסירה</label><input class="s-addr" placeholder="רחוב, מספר, עיר, קומה/דירה">' +
+    '<div class="err s-eAddr"></div>' +
+    '<label>איש קשר</label><input class="s-name" placeholder="שם מלא">' +
+    '<div class="err s-eName"></div>' +
+    '<label>טלפון איש קשר (לא חובה)</label><input class="s-phone" type="tel" inputmode="tel" placeholder="050-0000000">' +
+    '<div class="err s-ePhone"></div>' +
+    '<label class="s-kmLbl">מרחק בק״מ (מחושב אוטומטית, אפשר לעדכן)</label>' +
+    '<input class="s-km" type="number" inputmode="decimal" min="0" step="0.5" placeholder="לדוגמה 5">' +
+    '<div class="err s-kmNote" style="color:var(--mute)"></div>';
+  stopsEl.appendChild(st);
+  sq(st, "s-addr").addEventListener("input", autoAll);
+  sq(st, "s-km").addEventListener("input", function(){
+    st.dataset.manual = sq(st, "s-km").value !== "" ? "1" : "";
+    if(st.dataset.manual){ sq(st, "s-kmNote").textContent = ""; showPrice(); } else autoAll();
+  });
+  sq(st, "rm").addEventListener("click", function(){ st.remove(); renumber(); autoAll(); });
+  renumber();
+  return st;
+}
+$("addStop").addEventListener("click", function(){
+  var st = addStop();
+  sq(st, "s-addr").focus();
+  autoAll();
+});
+addStop();
+
+$("size").addEventListener("change", showPrice);
+$("t1").addEventListener("input", showPrice);
+$("t2").addEventListener("input", showPrice);
+$("load").addEventListener("change", showPrice);
+pickup.addEventListener("change", autoAll);
+$("pickupOther").addEventListener("input", autoAll);
+$("dMode").addEventListener("change", function(){
+  $("dBox").classList.toggle("hide", $("dMode").value !== "other");
+});
+$("when").addEventListener("change", function(){
+  $("schedBox").classList.toggle("hide", $("when").value !== "sched");
+  showPrice();
+});
+
+function d_all_errs(){ return document.querySelectorAll(".err"); }
+function setErr(id, msg){ $(id).textContent = msg || ""; return !msg; }
+
+function submitOrder(){
+  var isOther = pickup.value === "other";
+  var from = isOther ? $("pickupOther").value.trim() : pickup.value;
+  var notes = $("notes").value.trim();
+  var ok = true;
+  ok = setErr("eOther", isOther && !from ? "נא למלא כתובת איסוף" : "") && ok;
+  var stops = allStops().map(function(st){
+    var o = {addr: sq(st, "s-addr").value.trim(), name: sq(st, "s-name").value.trim(),
+             phone: sq(st, "s-phone").value.trim(), km: sq(st, "s-km").value.trim()};
+    sq(st, "s-eAddr").textContent = o.addr ? "" : "נא למלא כתובת מסירה";
+    sq(st, "s-eName").textContent = o.name ? "" : "נא למלא שם איש קשר";
+    var badPh = o.phone && o.phone.replace(/\D/g, "").length < 9;
+    sq(st, "s-ePhone").textContent = badPh ? "מספר טלפון לא תקין (אפשר להשאיר ריק)" : "";
+    var kmv = parseFloat(o.km), kmBad = $("size").value !== "l" && (isNaN(kmv) || kmv < 0);
+    if(kmBad){ var kn = sq(st, "s-kmNote"); kn.textContent = "נא להזין מרחק בק״מ כדי לחשב מחיר"; kn.style.color = "var(--err)"; }
+    if(!o.addr || !o.name || badPh || kmBad) ok = false;
+    return o;
+  });
+  var wv = $("when").value, urgent = wv === "urgent", sched = wv === "sched", d = $("date").value, t1 = $("t1").value, t2 = $("t2").value;
+  var tErr = "";
+  if(sched){
+    if(!d || !t1) tErr = "נא למלא יום ושעה";
+    else if(t2 && toMin(t2) <= toMin(t1)) tErr = "שעת הסיום חייבת להיות אחרי שעת ההתחלה";
+  }
+  ok = setErr("eT", tErr) && ok;
+  var dOther = $("dMode").value === "other", dd = $("dDate").value, d1 = $("dT1").value, d2 = $("dT2").value;
+  var dErr = "";
+  if(dOther){
+    if(!dd || !d1) dErr = "נא למלא יום ושעת מסירה";
+    else if(d2 && toMin(d2) <= toMin(d1)) dErr = "שעת הסיום חייבת להיות אחרי שעת ההתחלה";
+    else if(sched && d && t1 && (dd + "T" + d1) < (d + "T" + t1)) dErr = "זמן המסירה לא יכול להיות לפני האיסוף";
+  }
+  ok = setErr("eD", dErr) && ok;
+  var cOther = $("cSel").value === "other";
+  var cName = cOther ? $("cName").value.trim() : "גילי";
+  var cPhone = cOther ? $("cPhone").value.trim() : "052-6202628";
+  ok = setErr("eC", cOther && (!cName || cPhone.replace(/\D/g,"").length < 9) ? "נא למלא שם וטלפון של איש הקשר באיסוף" : "") && ok;
+  if(!ok){
+    $("eAll").textContent = "חסרים פרטים – בדקו את השדות המסומנים באדום";
+    var fe = Array.prototype.slice.call(d_all_errs()).filter(function(e){ return e.textContent && e.id !== "eAll"; })[0];
+    if(fe && fe.scrollIntoView) fe.scrollIntoView({block: "center"});
+    return;
+  }
+  $("eAll").textContent = "";
+  var sizeTxt = {s:"קטנה (אופנוע)", m:"בינונית (רכב)", l:"הובלה גדולה"}[$("size").value];
+  var pq = (!isOther && from.indexOf("כפר דניאל") > -1) ? "המייסדים 1, כפר דניאל" : from;
+  var pi = priceInfo(), pr = calc(), multi = stops.length > 1;
+  var addr = stops.map(function(x){ return x.addr; }).join(" | ");
+  var name = stops.map(function(x){ return x.name; }).join(" | ");
+  var phone = stops.map(function(x){ return x.phone; }).join(" | ");
+  var km = stops.map(function(x){ return x.km; }).join(" | ");
+  var delTxt = dOther ? dd.split("-").reverse().join("/") + " " + d1 + (d2 ? "–" + d2 : "") : "מיד לאחר האיסוף";
+  var todayTxt = new Date().toLocaleDateString("he-IL");
+  var whenTxt = urgent ? "מיידי – איסוף תוך שעה" : wv === "h4" ? "איסוף גמיש – עד 4 שעות מרגע ההזמנה" : wv === "eod" ? "איסוף עד סוף היום (" + todayTxt + ")" : d.split("-").reverse().join("/") + " " + t1 + (t2 ? "–" + t2 : "");
+  var dl = stops.map(function(x, i){
+    return (multi ? (i + 1) + ") " : "") + x.addr + "\nאיש קשר: " + x.name + (x.phone ? " (" + x.phone + ")" : "") +
+      (x.km ? "\n" + (i === 0 ? "מרחק מהאיסוף" : "מרחק מהמסירה הקודמת") + ": " + x.km + " ק״מ" : "");
+  }).join("\n\n");
+  var wp = stops.slice(0, -1).map(function(x){ return encodeURIComponent(x.addr); }).join("%7C");
+  var navUrl = "https://www.google.com/maps/dir/?api=1&origin=" + encodeURIComponent(pq) +
+    "&destination=" + encodeURIComponent(stops[stops.length - 1].addr) + (wp ? "&waypoints=" + wp : "");
+  var navTxt = navUrl.length <= 1200 ? "\n\nניווט: " + navUrl : "";
+  text = "הזמנת שליחות – שניט\n\nאיסוף: " + from + "\nאיש קשר באיסוף: " + cName + " (" + cPhone + ")" +
+    "\n\n" + (multi ? "מסירות (" + stops.length + "):\n" : "מסירה: ") + dl +
+    "\n\nזמן איסוף: " + whenTxt + "\nזמן מסירה: " + delTxt + "\n\nגודל הזמנה: " + sizeTxt + "\nפריקה והעמסה: " + $("load").options[$("load").selectedIndex].text.replace(/ \(הנחה.*\)/, "") +
+    (notes ? "\nהערות: " + notes : "") +
+    navTxt;
+  var shortPr = pi.big ? "בתיאום" : (pi.ok ? pi.total + "₪" : "בתיאום");
+  var ldTxt = $("load").options[$("load").selectedIndex].text.replace(/ \(הנחה.*\)/, "");
+  shortText = "משלוח – שניט\n" +
+    "איסוף: " + from + " | " + cName + (cPhone ? " " + cPhone : "") + " | " + whenTxt + "\n" +
+    stops.map(function(x, i){ return (multi ? "מסירה " + (i + 1) + ": " : "מסירה: ") + x.addr + " | " + x.name + (x.phone ? " " + x.phone : ""); }).join("\n") +
+    "\nזמן מסירה: " + delTxt + "\n" +
+    sizeTxt + " | " + ldTxt + (pi.ok ? " | מסלול " + (Math.round(pi.km * 2) / 2) + " ק״מ" : "") + "\n" +
+    "מחיר: " + shortPr;
+  $("sum2").textContent = shortText;
+  $("waLink2").href = "https://wa.me/" + COURIER_WHATSAPP + "?text=" + encodeURIComponent(shortText);
+  $("sum").textContent = text;
+  $("f").classList.add("hide");
+  $("done").classList.remove("hide");
+  window.scrollTo(0,0);
+  sendWA();
+}
+// בתצוגת קובץ בתוך אפליקציה, שליחת טופס חסומה ואירוע submit לא נורה, לכן הכפתור פועל בלחיצה ישירה
+$("submitBtn").addEventListener("click", submitOrder);
+$("f").addEventListener("submit", function(e){ e.preventDefault(); submitOrder(); });
+
+var sent1 = false, sent2 = false;
+function sendWA(){
+  var u = "https://wa.me/" + COURIER_WHATSAPP + "?text=" + encodeURIComponent(text);
+  $("waLink").href = u;
+  sent1 = false; sent2 = false;
+  $("nextMsg").classList.add("hide"); $("waLink").classList.remove("sent"); $("waLink2").classList.remove("sent", "pulse");
+  var w = null;
+  try { w = window.open(u, "_blank"); } catch(e) {}
+  if(w) sent1 = true;
+}
+// אחרי שחוזרים מוואטסאפ מדגישים את הודעה 2
+function promptSecond(){
+  if(!sent1 || sent2 || $("done").classList.contains("hide")) return;
+  $("nextMsg").classList.remove("hide");
+  $("waLink").classList.add("sent");
+  $("waLink2").classList.add("pulse");
+  if($("nextMsg").scrollIntoView) $("nextMsg").scrollIntoView({block: "center"});
+}
+$("waLink").addEventListener("click", function(){ sent1 = true; });
+$("waLink2").addEventListener("click", function(){
+  sent2 = true; $("nextMsg").classList.add("hide"); $("waLink2").classList.remove("pulse"); $("waLink2").classList.add("sent");
+});
+document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") promptSecond(); });
+window.addEventListener("focus", promptSecond);
+window.addEventListener("pageshow", promptSecond);
+$("copy").addEventListener("click", function(){
+  var b = $("copy");
+  var done = function(){ b.textContent = "הועתק ✓"; setTimeout(function(){ b.textContent = "העתקת הודעה 1"; }, 1800); };
+  if(navigator.clipboard){ navigator.clipboard.writeText(text).then(done, function(){}); }
+});
+$("copy2").addEventListener("click", function(){
+  var b = $("copy2");
+  var done = function(){ b.textContent = "הועתק ✓"; setTimeout(function(){ b.textContent = "העתקת הודעה 2"; }, 1800); };
+  if(navigator.clipboard){ navigator.clipboard.writeText(shortText).then(done, function(){}); }
+});
+$("again").addEventListener("click", function(){
+  $("f").reset(); otherBox.classList.add("hide"); $("cBox").classList.add("hide"); $("schedBox").classList.add("hide"); $("dBox").classList.add("hide"); stopsEl.innerHTML = ""; addStop(); initDate(); showPrice();
+  $("done").classList.add("hide"); $("f").classList.remove("hide");
+  sent1 = false; sent2 = false;
+});
+</script>
+</body>
+</html>
